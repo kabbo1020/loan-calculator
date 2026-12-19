@@ -1,0 +1,169 @@
+loan-calculator - example commands
+===================================
+Run these from the project root. Outputs below are real (trimmed where
+marked with "..."). See --help for every option.
+
+1) Basic EMI: 500,000 at 9.5% for 5 years
+------------------------------------------
+$ perl loan_calculator.pl --principal 500000 --rate 9.5 --years 5
+
+Loan calculator
+Loan amount:           $500,000.00
+Annual interest rate:  9.50%
+Tenure:                60 months (5.00 years)
+Monthly EMI:           $10,500.93
+Total interest:        $130,055.82
+Total of payments:     $630,055.82
+Total payable:         $630,055.82
+
+2) Known-value check: 100,000 at 12% for 1 year, with schedule
+--------------------------------------------------------------
+$ perl loan_calculator.pl --principal 100000 --rate 12 --months 12 --schedule
+
+Loan calculator
+Loan amount:           $100,000.00
+Annual interest rate:  12.00%
+Tenure:                12 months (1.00 years)
+Monthly EMI:           $8,884.88
+Total interest:        $6,618.53
+Total of payments:     $106,618.53
+Total payable:         $106,618.53
+
+Amortization schedule
+ Month         Payment       Interest      Principal        Balance
+     1       $8,884.88      $1,000.00      $7,884.88     $92,115.12
+     2       $8,884.88        $921.15      $7,963.73     $84,151.39
+     3       $8,884.88        $841.51      $8,043.37     $76,108.02
+     ...
+    11       $8,884.88        $175.07      $8,709.81      $8,796.88
+    12       $8,884.85         $87.97      $8,796.88          $0.00
+
+3) Home loan: price, down payment, fee, currency, payoff date, yearly summary
+-----------------------------------------------------------------------------
+$ perl loan_calculator.pl --price 6000000 --down-payment 1200000 \
+      --rate 8.5 --years 20 --fee-percent 0.5 --currency Tk \
+      --start-date 2027-01-01 --yearly
+
+Loan calculator
+Price:                 Tk 6,000,000.00
+Down payment:          Tk 1,200,000.00
+Loan amount:           Tk 4,800,000.00
+Annual interest rate:  8.50%
+Tenure:                240 months (20.00 years)
+Monthly EMI:           Tk 41,655.52
+Total interest:        Tk 5,197,321.80
+Total of payments:     Tk 9,997,321.80
+Processing fee:        Tk 24,000.00
+Effective annual rate incl. fee: 8.57% (approx.)
+Total payable:         Tk 10,021,321.80
+Payoff date:           2046-12-01
+
+Yearly summary
+  Year        Payments       Interest      Principal        Balance
+     1   Tk 499,866.24  Tk 404,335.18   Tk 95,531.06 Tk 4,704,468.94
+     2   Tk 499,866.24  Tk 395,891.09  Tk 103,975.15 Tk 4,600,493.79
+     ...
+
+4) Extra payments: 5,000/month extra plus a 50,000 lump sum in month 12
+------------------------------------------------------------------------
+$ perl loan_calculator.pl --principal 500000 --rate 9.5 --years 5 \
+      --extra-monthly 5000 --lump-sum 50000 --lump-month 12 \
+      --start-date 2027-01-01
+
+Loan calculator
+Loan amount:           $500,000.00
+Annual interest rate:  9.50%
+Tenure:                60 months (5.00 years)
+Monthly EMI:           $10,500.93
+Total interest:        $130,055.82
+Total of payments:     $630,055.82
+Total payable:         $630,055.82
+Payoff date:           2031-12-01
+
+With extra payments ($5,000.00/month + lump sum $50,000.00 in month 12):
+Payoff in:             34 months (26 months sooner)
+Total interest:        $69,240.19
+Interest saved:        $60,815.63
+Total payable:         $569,240.19
+Payoff date:           2029-10-01
+
+5) Compare three bank offers (ranked by total cost)
+---------------------------------------------------
+Syntax: --compare "Name:principal:rate:tenure[:fee_percent]"
+Tenure is in years, or use a suffix: 5y = 5 years, 60m = 60 months.
+
+$ perl loan_calculator.pl --compare "Bank A:500000:9.5:5" \
+      --compare "Bank B:500000:10:4" --compare "Bank C:500000:9:60m:1"
+
+Loan offer comparison (ranked by total cost, cheapest first)
+Note: compare offers with the same amount; a shorter tenure
+usually costs less overall but has a higher monthly EMI.
+
+Rank  Offer             Principal  Rate%   Months    Monthly EMI            Fee Total interest     Total cost
+   1  Bank B           $500,000.00  10.00       48     $12,681.29          $0.00    $108,702.04    $608,702.04
+   2  Bank C           $500,000.00   9.00       60     $10,379.18      $5,000.00    $122,750.59    $627,750.59
+   3  Bank A           $500,000.00   9.50       60     $10,500.93          $0.00    $130,055.82    $630,055.82
+
+Cheapest overall: Bank B (total cost $608,702.04, EMI $12,681.29/month)
+That saves $21,353.78 versus the most expensive offer (Bank A).
+
+6) Affordability: how much loan on an 80,000/month income?
+----------------------------------------------------------
+$ perl loan_calculator.pl --income 80000 --income-percent 40 \
+      --rate 9.5 --years 5
+
+Loan affordability
+Monthly income:        $80,000.00
+EMI budget:            40.00% of income
+Maximum monthly EMI:   $32,000.00
+Interest rate / tenure: 9.5% per year for 60 months
+Maximum loan amount:   $1,523,674.47
+
+Adding a loan to the same command also shows the EMI as a % of income:
+
+$ perl loan_calculator.pl --principal 500000 --rate 9.5 --years 5 --income 80000
+
+...
+Affordability check
+Monthly income:        $80,000.00
+EMI as % of income:    13.13% (budget 40.00% = $32,000.00)
+Maximum loan at this rate/tenure: $1,523,674.47
+
+7) JSON output (for scripts) and CSV export (for spreadsheets)
+--------------------------------------------------------------
+$ perl loan_calculator.pl --principal 100000 --rate 12 --months 12 --json
+
+{
+   "annual_rate" : 12,
+   "currency" : "$",
+   "mode" : "loan",
+   "monthly_emi" : 8884.88,
+   "months" : 12,
+   "payoff_date" : null,
+   "principal" : 100000,
+   "processing_fee" : 0,
+   "total_interest" : 6618.53,
+   "total_payable" : 106618.53,
+   "total_payments" : 106618.53
+}
+
+$ perl loan_calculator.pl --principal 500000 --rate 9.5 --years 5 \
+      --csv schedule.csv
+... (prints the summary, then) Schedule written to schedule.csv
+CSV columns: month,date,payment,interest,principal,extra,balance
+
+8) Other handy forms
+--------------------
+Zero-interest loan:
+  perl loan_calculator.pl --principal 12000 --rate 0 --years 1
+  -> Monthly EMI: $1,000.00
+
+Tenure in years + months, another currency:
+  perl loan_calculator.pl --principal 500000 --rate 9.5 \
+      --years 1 --months 6 --currency Rs
+
+Flat processing fee instead of a percentage:
+  perl loan_calculator.pl --principal 500000 --rate 9.5 --years 5 --fee 2500
+
+Full help:
+  perl loan_calculator.pl --help
